@@ -102,12 +102,11 @@ a {
 }
 
 .brand-divider {
-  width: 2px;
-  height: 46px;
-  background: linear-gradient(180deg, var(--prss-yellow), var(--prss-green), var(--blue));
+  width: 1.5px;
+  height: 44px;
+  background-color: #cbd5e1;
   border-radius: 2px;
   flex-shrink: 0;
-  opacity: 0.65;
 }
 
 .company-logo {
@@ -131,15 +130,15 @@ p.sub-title {
   position: relative;
   z-index: 2;
   display: inline-block;
-  background: linear-gradient(90deg, var(--prss-green) 0%, var(--green) 48%, var(--blue) 100%);
+  background-color: var(--prss-green);
   color: #ffffff;
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.4px;
   padding: 7px 22px;
   border-radius: 999px;
-  border: 1.5px solid rgba(250, 204, 21, 0.85);
-  box-shadow: 0 8px 22px rgba(5, 18, 34, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 22px rgba(5, 18, 34, 0.32);
   margin: 0;
 }
 
@@ -160,7 +159,7 @@ p.sub-title {
   text-align: left;
 }
 
-/* Garis aksen gradasi Kiri (Kuning-Hijau Panen Raya) -> Kanan (Hijau-Biru FamilyMart) */
+/* Garis aksen atas 1 tone bersih */
 .order-card::before {
   content: "";
   position: absolute;
@@ -169,13 +168,7 @@ p.sub-title {
   right: 0;
   height: 6px;
   border-radius: 20px 20px 0 0;
-  background: linear-gradient(
-    90deg,
-    #facc15 0%,
-    var(--prss-green) 32%,
-    var(--green) 66%,
-    var(--blue) 100%
-  );
+  background-color: var(--prss-green);
 }
 
 .card-welcome {
@@ -210,9 +203,9 @@ p.sub-title {
 }
 
 .date-badge {
-  background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%);
+  background-color: var(--green-soft);
   color: var(--prss-green);
-  border: 1px solid #86efac;
+  border: 1px solid var(--green-line);
   padding: 7px 14px;
   border-radius: 999px;
   font-size: 12px;
@@ -238,7 +231,7 @@ p.sub-title {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--prss-green) 0%, var(--blue) 100%);
+  background-color: var(--prss-green);
   color: #ffffff;
   font-size: 13px;
   font-weight: bold;
@@ -246,8 +239,7 @@ p.sub-title {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1.5px solid #fde047;
-  box-shadow: 0 4px 10px rgba(17, 123, 61, 0.25);
+  box-shadow: 0 3px 8px rgba(17, 123, 61, 0.22);
 }
 
 .section-header h3 {
@@ -341,7 +333,7 @@ p.sub-title {
 
 .store-info-card {
   margin-top: 16px;
-  background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 55%, #eff6ff 100%);
+  background-color: var(--green-soft);
   border: 1px solid var(--green-line);
   border-left: 5px solid var(--prss-green);
   border-radius: 12px;
@@ -413,13 +405,13 @@ p.sub-title {
   gap: 8px;
 }
 
-/* 5. TABEL ITEM PESANAN */
+/* 5. TABEL ITEM PESANAN (1 TONE BIRU FMI) */
 .table-wrapper {
   overflow-x: auto;
   border-radius: 14px;
-  border: 1px solid #bfd8ca;
+  border: 1px solid var(--blue-line);
   background-color: #ffffff;
-  box-shadow: 0 4px 14px rgba(17, 123, 61, 0.06);
+  box-shadow: 0 4px 14px rgba(10, 102, 194, 0.06);
 }
 
 .order-table {
@@ -430,7 +422,7 @@ p.sub-title {
 }
 
 .order-table thead tr {
-  background: linear-gradient(90deg, var(--prss-green) 0%, var(--green) 48%, var(--blue) 100%);
+  background-color: var(--blue-dark);
 }
 
 .order-table thead th {
@@ -460,11 +452,11 @@ p.sub-title {
 }
 
 .order-table tbody tr:nth-child(even) {
-  background-color: #f8fcf9;
+  background-color: #f8fafc;
 }
 
 .order-table tbody tr:hover {
-  background-color: #f0fdf4;
+  background-color: var(--blue-soft);
 }
 
 .cell-no {
@@ -488,14 +480,14 @@ p.sub-title {
 
 .table-input:focus {
   background-color: #ffffff;
-  box-shadow: inset 0 0 0 2px var(--green);
+  box-shadow: inset 0 0 0 2px var(--blue);
 }
 
 .table-input-code {
   text-align: center;
   font-family: Consolas, "Courier New", monospace;
   font-weight: bold;
-  color: var(--prss-green);
+  color: var(--blue-dark);
 }
 
 .table-input-qty {
@@ -555,7 +547,7 @@ p.sub-title {
   transform: scale(1.08);
 }
 
-/* 6. BARIS TAMBAH ITEM & RINGKASAN (DISESUAIKAN TEMA HIJAU-KUNING-BIRU) */
+/* 6. BARIS TAMBAH ITEM & RINGKASAN (1 TONE MASING-MASING) */
 .table-footer-bar {
   display: flex;
   justify-content: space-between;
@@ -571,7 +563,7 @@ p.sub-title {
   justify-content: center;
   gap: 8px;
   padding: 10px 20px;
-  background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%);
+  background-color: var(--green-soft);
   color: var(--prss-green);
   border: 1.5px dashed var(--prss-green);
   border-radius: 999px;
@@ -584,7 +576,7 @@ p.sub-title {
 }
 
 .btn-add-row:hover {
-  background: linear-gradient(135deg, var(--prss-green) 0%, var(--green) 100%);
+  background-color: var(--prss-green);
   color: #ffffff;
   border-style: solid;
   border-color: var(--prss-green);
@@ -600,8 +592,8 @@ p.sub-title {
 }
 
 .summary-pill {
-  background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
-  border: 1px solid #a7f3d0;
+  background-color: var(--blue-soft);
+  border: 1px solid var(--blue-line);
   color: var(--ink);
   padding: 8px 15px;
   border-radius: 999px;
@@ -610,7 +602,7 @@ p.sub-title {
 }
 
 .summary-pill strong {
-  color: var(--prss-green);
+  color: var(--blue-dark);
   font-weight: 800;
 }
 
@@ -620,7 +612,7 @@ p.sub-title {
   color: var(--muted);
 }
 
-/* 7. TOMBOL UTAMA BUAT PESANAN (GRADASI KOLABORASI PRSS × FMI) */
+/* 7. TOMBOL UTAMA BUAT PESANAN (1 TONE HIJAU PRSS) */
 .order-submit-area {
   margin-top: 26px;
   padding-top: 22px;
@@ -636,22 +628,24 @@ p.sub-title {
   justify-content: center;
   gap: 10px;
   padding: 14px 36px;
-  background: linear-gradient(135deg, var(--prss-green) 0%, var(--green) 48%, var(--blue) 100%);
+  background-color: var(--prss-green);
   color: #ffffff;
-  border: 1.5px solid rgba(250, 204, 21, 0.75);
+  border: 1.5px solid var(--prss-green);
   border-radius: 999px;
   font-size: 15px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(0, 150, 75, 0.32);
+  box-shadow: 0 8px 20px rgba(17, 123, 61, 0.28);
   transition: all 0.2s ease;
   font-family: inherit;
   min-height: 48px;
 }
 
 .btn-submit-order:hover {
+  background-color: #0d6330;
+  border-color: #0d6330;
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(11, 138, 216, 0.4);
+  box-shadow: 0 12px 24px rgba(17, 123, 61, 0.36);
 }
 
 .btn-submit-order:active {
@@ -664,7 +658,7 @@ p.sub-title {
   transform: none;
 }
 
-/* 7B. TOMBOL NAVIGASI CHECK PESANAN & TABEL RIWAYAT PESANAN */
+/* 7B. TOMBOL NAVIGASI CHECK PESANAN (1 TONE BIRU FMI) & TABEL RIWAYAT PESANAN */
 .header-actions {
   display: flex;
   align-items: center;
@@ -673,9 +667,9 @@ p.sub-title {
 }
 
 .btn-nav-action {
-  background: linear-gradient(135deg, var(--blue) 0%, var(--green) 100%);
+  background-color: var(--blue-dark);
   color: #ffffff;
-  border: 1.5px solid rgba(250, 204, 21, 0.65);
+  border: 1.5px solid var(--blue-dark);
   padding: 8px 16px;
   border-radius: 999px;
   font-size: 12px;
@@ -686,25 +680,28 @@ p.sub-title {
   gap: 6px;
   transition: all 0.15s ease;
   font-family: inherit;
-  box-shadow: 0 6px 14px rgba(11, 138, 216, 0.25);
+  box-shadow: 0 4px 12px rgba(10, 102, 194, 0.25);
 }
 
 .btn-nav-action:hover {
+  background-color: #08529c;
+  border-color: #08529c;
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(0, 166, 79, 0.35);
+  box-shadow: 0 6px 16px rgba(10, 102, 194, 0.35);
 }
 
 .btn-nav-secondary {
-  background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%);
-  color: var(--prss-green);
+  background-color: var(--prss-green);
+  color: #ffffff;
   border: 1.5px solid var(--prss-green);
-  box-shadow: none;
+  box-shadow: 0 4px 12px rgba(17, 123, 61, 0.25);
 }
 
 .btn-nav-secondary:hover {
-  background: var(--prss-green);
+  background-color: #0d6330;
+  border-color: #0d6330;
   color: #ffffff;
-  box-shadow: 0 6px 14px rgba(17, 123, 61, 0.22);
+  box-shadow: 0 6px 16px rgba(17, 123, 61, 0.35);
 }
 
 .orders-toolbar {
@@ -720,24 +717,25 @@ p.sub-title {
   flex: 1;
   min-width: 220px;
   padding: 11px 16px;
-  border: 1.5px solid #c8dcd0;
+  border: 1.5px solid var(--blue-line);
   border-radius: 999px;
   font-size: 13.5px;
   font-family: inherit;
   color: var(--ink);
-  background-color: #fbfefc;
+  background-color: #f8fafc;
 }
 
 .orders-search-input:focus {
   outline: none;
-  border-color: var(--green);
-  box-shadow: 0 0 0 4px rgba(0, 166, 79, 0.16);
+  background-color: #ffffff;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(11, 138, 216, 0.16);
 }
 
 .btn-refresh-orders {
-  background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
-  border: 1.5px solid #86efac;
-  color: var(--prss-green);
+  background-color: var(--blue-soft);
+  border: 1.5px solid var(--blue-line);
+  color: var(--blue-dark);
   padding: 9px 16px;
   border-radius: 999px;
   font-size: 13px;
@@ -751,8 +749,8 @@ p.sub-title {
 }
 
 .btn-refresh-orders:hover {
-  background: linear-gradient(135deg, var(--prss-green) 0%, var(--blue) 100%);
-  border-color: var(--prss-green);
+  background-color: var(--blue-dark);
+  border-color: var(--blue-dark);
   color: #ffffff;
 }
 
@@ -763,7 +761,7 @@ p.sub-title {
 }
 
 .history-table thead tr {
-  background: linear-gradient(90deg, var(--prss-green) 0%, var(--green) 48%, var(--blue) 100%);
+  background-color: var(--blue-dark);
 }
 
 .history-table thead th {
@@ -797,20 +795,20 @@ p.sub-title {
 }
 
 .history-table tbody tr:nth-child(even) {
-  background-color: #f8fcf9;
+  background-color: #f8fafc;
 }
 
 .history-table tbody tr:hover {
-  background-color: #f0fdf4;
+  background-color: var(--blue-soft);
 }
 
 .order-no-badge {
   font-family: Consolas, "Courier New", monospace;
   font-weight: bold;
   font-size: 13px;
-  color: var(--prss-green);
-  background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%);
-  border: 1px solid #86efac;
+  color: var(--blue-dark);
+  background-color: var(--blue-soft);
+  border: 1px solid var(--blue-line);
   padding: 4px 10px;
   border-radius: 999px;
   display: inline-block;
@@ -841,9 +839,9 @@ p.sub-title {
 }
 
 .btn-view-detail {
-  background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+  background-color: var(--green-soft);
   color: var(--prss-green);
-  border: 1.5px solid var(--green);
+  border: 1.5px solid var(--prss-green);
   padding: 6px 13px;
   border-radius: 999px;
   font-size: 12px;
@@ -858,7 +856,7 @@ p.sub-title {
 }
 
 .btn-view-detail:hover {
-  background: linear-gradient(135deg, var(--prss-green) 0%, var(--blue) 100%);
+  background-color: var(--prss-green);
   border-color: var(--prss-green);
   color: #ffffff;
 }
@@ -888,13 +886,7 @@ p.sub-title {
   right: 0;
   top: -3px;
   height: 3px;
-  background: linear-gradient(
-    90deg,
-    #facc15 0%,
-    var(--prss-green) 32%,
-    var(--green) 66%,
-    var(--blue) 100%
-  );
+  background-color: var(--prss-green);
 }
 
 /* 9. RESPONSIVE MOBILE (RAMAH LAYAR HP & MOTIF BATIK TETAP TERLIHAT) */
@@ -994,10 +986,10 @@ p.sub-title {
     grid-template-areas:
       "no nama nama action"
       "kode kode qty qty";
-    border: 1px solid #bfd8ca;
+    border: 1px solid var(--blue-line);
     border-radius: 12px;
     background-color: #ffffff !important;
-    box-shadow: 0 3px 8px rgba(17, 123, 61, 0.08);
+    box-shadow: 0 3px 8px rgba(10, 102, 194, 0.08);
     overflow: hidden;
   }
 
@@ -1009,7 +1001,7 @@ p.sub-title {
 
   .cell-no {
     grid-area: no;
-    background: linear-gradient(135deg, var(--prss-green), var(--blue));
+    background-color: var(--blue-dark);
     color: #ffffff;
     font-size: 12px;
     justify-content: center;
@@ -1040,7 +1032,7 @@ p.sub-title {
   .cell-kode {
     grid-area: kode;
     border-right: 1px solid #e4edf6 !important;
-    background-color: #f8fcf9;
+    background-color: #f8fafc;
     padding: 4px 8px !important;
     display: flex;
     align-items: center;
@@ -1061,13 +1053,13 @@ p.sub-title {
     font-size: 13px;
     text-align: left;
     background-color: #ffffff;
-    border: 1px solid #c8dcd0;
+    border: 1px solid var(--blue-line);
     border-radius: 8px;
   }
 
   .cell-qty {
     grid-area: qty;
-    background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%);
+    background-color: var(--blue-soft);
     padding: 4px 8px !important;
     display: flex;
     align-items: center;
@@ -1078,7 +1070,7 @@ p.sub-title {
     content: "QTY (PCS)";
     font-size: 10px;
     font-weight: bold;
-    color: var(--prss-green);
+    color: var(--blue-dark);
     letter-spacing: 0.3px;
     flex-shrink: 0;
   }
@@ -1088,7 +1080,7 @@ p.sub-title {
     font-size: 14px;
     text-align: center;
     background-color: #ffffff;
-    border: 1px solid #86efac;
+    border: 1px solid var(--blue-line);
     border-radius: 8px;
   }
 
