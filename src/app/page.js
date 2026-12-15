@@ -72,6 +72,11 @@ export default function HomePage() {
   const [loadingMaster, setLoadingMaster] = useState(true);
   const [masterError, setMasterError] = useState("");
 
+  // State Identitas Pembuat PO (wajib diisi sebelum pilih toko)
+  const [namaPembuatPo, setNamaPembuatPo] = useState("");
+  const [pembuatTouched, setPembuatTouched] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+
   // State Toko (2 arah: Kode <-> Nama)
   const [kodeToko, setKodeToko] = useState("");
   const [namaToko, setNamaToko] = useState("");
@@ -89,6 +94,7 @@ export default function HomePage() {
 
   // Ref counter ID baris & auto-fokus input baris baru saat tekan Enter
   const nextRowIdRef = useRef(3);
+  const pembuatInputRef = useRef(null);
   const namaInputRefs = useRef({});
   const lastSecurityWarnRef = useRef(0);
 
@@ -284,8 +290,30 @@ export default function HomePage() {
     [items]
   );
 
+  const trimmedNamaPembuat = namaPembuatPo.replace(/\s+/g, " ").trim();
+  const isNamaPembuatValid =
+    trimmedNamaPembuat.length >= 2 && /[a-zA-Z]/.test(trimmedNamaPembuat);
+  const showPembuatError = (pembuatTouched || submitAttempted) && !isNamaPembuatValid;
+
+  const focusPembuatInput = () => {
+    setPembuatTouched(true);
+    pembuatInputRef.current?.focus();
+  };
+
+  const handleNamaPembuatChange = (rawVal) => {
+    if (isMaliciousString(rawVal)) {
+      showSecurityWarning();
+      return;
+    }
+    setNamaPembuatPo(sanitizeName(rawVal).slice(0, 100));
+  };
+
   // --- Handler Pilih Toko (2 Arah + Proteksi Anti-Injeksi) ---
   const handleKodeTokoChange = (rawVal) => {
+    if (!isNamaPembuatValid) {
+      focusPembuatInput();
+      return;
+    }
     if (isMaliciousString(rawVal)) {
       showSecurityWarning();
       return;
@@ -303,6 +331,10 @@ export default function HomePage() {
   };
 
   const handleNamaTokoChange = (rawVal) => {
+    if (!isNamaPembuatValid) {
+      focusPembuatInput();
+      return;
+    }
     if (isMaliciousString(rawVal)) {
       showSecurityWarning();
       return;
@@ -483,6 +515,19 @@ export default function HomePage() {
   const handleBuatPesanan = async (e) => {
     e.preventDefault();
     if (submitting) return;
+    setSubmitAttempted(true);
+
+    // 0. Pastikan Nama Pembuat PO wajib diisi terlebih dahulu
+    if (!isNamaPembuatValid) {
+      await Swal.fire({
+        icon: "warning",
+        title: "Nama Pembuat PO Wajib Diisi!",
+        text: "Silakan isi Nama Pembuat PO terlebih dahulu sebelum memilih nama toko dan membuat pesanan.",
+        confirmButtonColor: "#008a41",
+      });
+      focusPembuatInput();
+      return;
+    }
 
     // 1. Pastikan Toko wajib terdaftar & terpilih dari master_toko_fmi Supabase
     if (!selectedStore || isKodeTokoInvalid || isNamaTokoInvalid) {
@@ -540,6 +585,7 @@ export default function HomePage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          nama_pembuat_po: trimmedNamaPembuat,
           kode_toko: selectedStore.code,
           nama_toko: selectedStore.store,
           items: validItems.map((it) => ({
@@ -558,6 +604,9 @@ export default function HomePage() {
       const savedOrder = json.order;
 
       // Reset form setelah berhasil tersimpan agar tidak terinput ganda
+      setNamaPembuatPo("");
+      setPembuatTouched(false);
+      setSubmitAttempted(false);
       resetToko();
       setRows([buatBarisBaru(), buatBarisBaru()]);
 
@@ -574,6 +623,7 @@ export default function HomePage() {
             </div>
           </div>
           <div style="text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:13px;line-height:1.6;">
+            <div><strong>Pembuat PO:</strong> ${escapeHtml(savedOrder.nama_pembuat_po || trimmedNamaPembuat)}</div>
             <div><strong>Toko:</strong> ${escapeHtml(savedOrder.kode_toko)} — ${escapeHtml(savedOrder.nama_toko)}</div>
             <div><strong>Total Pesanan:</strong> ${Number(savedOrder.total_jenis_item)} Jenis Item (${Number(savedOrder.total_qty).toLocaleString("id-ID")} Pcs)</div>
             <div><strong>Status:</strong> <span style="color:#0a66c2;font-weight:bold;">${escapeHtml(savedOrder.status)}</span></div>
@@ -628,6 +678,7 @@ export default function HomePage() {
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #008a41;border-radius:8px;padding:12px 14px;margin-bottom:14px;line-height:1.6;">
             <div><strong>No. Order:</strong> <span style="font-family:monospace;font-weight:bold;color:#0a66c2;">${escapeHtml(ord.no_order)}</span></div>
             <div><strong>Tanggal Input:</strong> ${escapeHtml(formatTanggalOrder(ord.tanggal))}</div>
+            ${ord.nama_pembuat_po ? `<div><strong>Pembuat PO:</strong> ${escapeHtml(ord.nama_pembuat_po)}</div>` : ""}
             <div><strong>Toko:</strong> ${escapeHtml(ord.kode_toko)} — ${escapeHtml(ord.nama_toko)}</div>
             ${storeInfo?.dc ? `<div><strong>DC / Tipe:</strong> ${escapeHtml(storeInfo.dc)}${storeInfo.type ? ` (${escapeHtml(storeInfo.type)})` : ""}</div>` : ""}
             ${storeInfo?.pic ? `<div><strong>PIC Toko:</strong> ${escapeHtml(storeInfo.pic)}</div>` : ""}
@@ -675,6 +726,7 @@ export default function HomePage() {
     if (!q) return true;
     return (
       String(ord.no_order || "").toLowerCase().includes(q) ||
+      String(ord.nama_pembuat_po || "").toLowerCase().includes(q) ||
       String(ord.kode_toko || "").toLowerCase().includes(q) ||
       String(ord.nama_toko || "").toLowerCase().includes(q) ||
       String(ord.status || "").toLowerCase().includes(q)
@@ -725,7 +777,8 @@ export default function HomePage() {
             </h2>
             {activeView === "form" && (
               <p className="card-welcome-sub">
-                Selamat datang! Silakan pilih identitas toko dan daftar item yang ingin dipesan.
+                Selamat datang! Silakan isi nama pembuat PO, pilih identitas toko, dan daftar item
+                yang ingin dipesan.
               </p>
             )}
           </div>
@@ -802,49 +855,132 @@ export default function HomePage() {
               </div>
             )}
 
-            {/* BAGIAN 1: PILIH TOKO */}
+            {/* BAGIAN 1: NAMA PEMBUAT PO */}
             <div className="section-block">
               <div className="section-header">
                 <span className="step-badge">1</span>
+                <h3>Silakan Isi Nama Pembuat PO</h3>
+              </div>
+              <p className="section-hint">
+                Wajib diisi terlebih dahulu sebelum memilih nama toko dan daftar item pesanan.
+              </p>
+
+              <div className="field-group">
+                <label htmlFor="inputNamaPembuatPo" className="label-with-required">
+                  <span>Nama Pembuat PO</span>
+                  <span className="required-badge">Wajib</span>
+                  {isNamaPembuatValid && (
+                    <span className="valid-badge">
+                      <i className="fa-solid fa-circle-check"></i> Terisi
+                    </span>
+                  )}
+                </label>
+                <input
+                  ref={pembuatInputRef}
+                  id="inputNamaPembuatPo"
+                  type="text"
+                  className={`input-field ${showPembuatError ? "input-field-error" : ""}`}
+                  placeholder="Ketik nama lengkap pembuat PO..."
+                  value={namaPembuatPo}
+                  onChange={(e) => handleNamaPembuatChange(e.target.value)}
+                  onBlur={() => setPembuatTouched(true)}
+                  maxLength={100}
+                  aria-required="true"
+                  autoComplete="name"
+                />
+              </div>
+
+              {showPembuatError && (
+                <div className="store-error-card">
+                  <i className="fa-solid fa-circle-exclamation"></i>
+                  <span>
+                    {trimmedNamaPembuat === ""
+                      ? "Nama Pembuat PO wajib diisi terlebih dahulu sebelum memilih nama toko."
+                      : "Harap isi Nama Pembuat PO yang valid (minimal 2 huruf)."}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* BAGIAN 2: PILIH TOKO */}
+            <div className="section-block">
+              <div className="section-header">
+                <span className="step-badge">2</span>
                 <h3>Silakan Pilih Toko Anda</h3>
               </div>
               <p className="section-hint">
                 Ketik untuk mencari, lalu pilih Kode Toko atau Nama Toko dari rekomendasi yang muncul.
               </p>
 
-              <div className="store-grid">
-                <div className="field-group">
-                  <label htmlFor="inputKodeToko">Kode Toko</label>
-                  <input
-                    id="inputKodeToko"
-                    type="text"
-                    list="listKodeToko"
-                    className={`input-field input-field-code ${
-                      isKodeTokoInvalid ? "input-field-error" : ""
-                    }`}
-                    placeholder={loadingMaster ? "Memuat..." : "Contoh: 0463"}
-                    value={kodeToko}
-                    onChange={(e) => handleKodeTokoChange(e.target.value)}
-                    autoComplete="off"
-                  />
-                </div>
+              {!isNamaPembuatValid && (
+                <button
+                  type="button"
+                  className="store-lock-notice"
+                  onClick={focusPembuatInput}
+                >
+                  <i className="fa-solid fa-lock"></i>
+                  <span>
+                    Isi <strong>Nama Pembuat PO</strong> pada langkah 1 terlebih dahulu sebelum
+                    memilih nama toko Anda.
+                  </span>
+                </button>
+              )}
 
-                <div className="field-group">
-                  <label htmlFor="inputNamaToko">Nama Toko</label>
-                  <input
-                    id="inputNamaToko"
-                    type="text"
-                    list="listNamaToko"
-                    className={`input-field ${isNamaTokoInvalid ? "input-field-error" : ""}`}
-                    placeholder={
-                      loadingMaster
-                        ? "Memuat daftar toko..."
-                        : `Ketik atau pilih nama toko (${stores.length} toko)...`
-                    }
-                    value={namaToko}
-                    onChange={(e) => handleNamaTokoChange(e.target.value)}
-                    autoComplete="off"
+              <div className="store-grid-wrap">
+                {!isNamaPembuatValid && (
+                  <button
+                    type="button"
+                    className="store-lock-overlay"
+                    aria-label="Isi Nama Pembuat PO terlebih dahulu untuk memilih toko"
+                    onClick={focusPembuatInput}
                   />
+                )}
+                <div className="store-grid">
+                  <div className="field-group">
+                    <label htmlFor="inputKodeToko">Kode Toko</label>
+                    <input
+                      id="inputKodeToko"
+                      type="text"
+                      list="listKodeToko"
+                      className={`input-field input-field-code ${
+                        isKodeTokoInvalid ? "input-field-error" : ""
+                      } ${!isNamaPembuatValid ? "input-field-locked" : ""}`}
+                      placeholder={
+                        !isNamaPembuatValid
+                          ? "Isi pembuat PO dulu..."
+                          : loadingMaster
+                            ? "Memuat..."
+                            : "Contoh: 0463"
+                      }
+                      value={kodeToko}
+                      onChange={(e) => handleKodeTokoChange(e.target.value)}
+                      disabled={!isNamaPembuatValid}
+                      autoComplete="off"
+                    />
+                  </div>
+
+                  <div className="field-group">
+                    <label htmlFor="inputNamaToko">Nama Toko</label>
+                    <input
+                      id="inputNamaToko"
+                      type="text"
+                      list="listNamaToko"
+                      className={`input-field ${isNamaTokoInvalid ? "input-field-error" : ""} ${
+                        !isNamaPembuatValid ? "input-field-locked" : ""
+                      }`}
+                      placeholder={
+                        !isNamaPembuatValid
+                          ? "Isi Nama Pembuat PO terlebih dahulu..."
+                          : loadingMaster
+                            ? "Memuat daftar toko..."
+                            : `Ketik atau pilih nama toko (${stores.length} toko)...`
+                      }
+                      value={namaToko}
+                      onChange={(e) => handleNamaTokoChange(e.target.value)}
+                      disabled={!isNamaPembuatValid}
+                      autoComplete="off"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -896,7 +1032,12 @@ export default function HomePage() {
                         </span>
                       )}
                     </div>
-                    <button type="button" className="btn-reset-store" onClick={resetToko}>
+                    <button
+                      type="button"
+                      className="btn-reset-store"
+                      onClick={resetToko}
+                      disabled={!isNamaPembuatValid}
+                    >
                       <i className="fa-solid fa-rotate-left"></i> Ganti Toko
                     </button>
                   </div>
@@ -913,10 +1054,10 @@ export default function HomePage() {
               )}
             </div>
 
-            {/* BAGIAN 2: PILIH ITEM PESANAN */}
+            {/* BAGIAN 3: PILIH ITEM PESANAN */}
             <div className="section-block">
               <div className="section-header">
-                <span className="step-badge">2</span>
+                <span className="step-badge">3</span>
                 <h3>Silakan Pilih Item Pesanan Anda</h3>
               </div>
               <p className="section-hint">
@@ -1087,7 +1228,7 @@ export default function HomePage() {
               <input
                 type="text"
                 className="orders-search-input"
-                placeholder="Cari No. Order, Kode Toko, atau Nama Toko..."
+                placeholder="Cari No. Order, Pembuat PO, Kode Toko, atau Nama Toko..."
                 value={searchOrder}
                 onChange={(e) => handleSearchOrderChange(e.target.value)}
               />
@@ -1179,7 +1320,15 @@ export default function HomePage() {
                           {ord.kode_toko}
                         </td>
                         <td data-label="Nama Toko" style={{ fontWeight: 600 }}>
-                          {ord.nama_toko}
+                          <div className="history-store-cell">
+                            <div>{ord.nama_toko}</div>
+                            {ord.nama_pembuat_po && (
+                              <div className="order-creator-sub">
+                                <i className="fa-solid fa-user-pen"></i>
+                                <span>Pembuat PO: {ord.nama_pembuat_po}</span>
+                              </div>
+                            )}
+                          </div>
                         </td>
                         <td data-label="Status">
                           <span

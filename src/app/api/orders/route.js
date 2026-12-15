@@ -30,9 +30,7 @@ export async function GET() {
     const [ordersRes, storesRes] = await Promise.all([
       db
         .from("pesanan_fmi")
-        .select(
-          "id, no_order, tanggal, kode_toko, nama_toko, items, total_jenis_item, total_qty, status, created_at"
-        )
+        .select("*")
         .order("id", { ascending: false })
         .limit(300),
       db
@@ -79,6 +77,7 @@ export async function GET() {
         id: ord.id,
         no_order: ord.no_order,
         tanggal: ord.tanggal || ord.created_at,
+        nama_pembuat_po: String(ord.nama_pembuat_po || ord.dibuat_oleh || "").trim(),
         kode_toko: ord.kode_toko,
         nama_toko: storeDetail?.store || ord.nama_toko,
         status: ord.status || "Pesanan Diterima, Menunggu Pengiriman",
@@ -113,17 +112,26 @@ export async function POST(request) {
     }
 
     const body = await request.json();
+    const namaPembuatPoInput = String(body.nama_pembuat_po || "")
+      .replace(/[<>{}[\];=`$"\\]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 100);
     const kodeTokoInput = String(body.kode_toko || "").trim();
     const namaTokoInput = String(body.nama_toko || "").trim();
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
     // 1. Proteksi Keamanan Anti-Injeksi Function / Script
-    if (hasMaliciousInput(kodeTokoInput) || hasMaliciousInput(namaTokoInput)) {
+    if (
+      hasMaliciousInput(body.nama_pembuat_po) ||
+      hasMaliciousInput(kodeTokoInput) ||
+      hasMaliciousInput(namaTokoInput)
+    ) {
       return NextResponse.json(
         {
           ok: false,
           error:
-            "Terdeteksi karakter atau potongan function/script tidak sah pada input Toko.",
+            "Terdeteksi karakter atau potongan function/script tidak sah pada input Pembuat PO atau Toko.",
         },
         { status: 400 }
       );
@@ -144,6 +152,16 @@ export async function POST(request) {
           { status: 400 }
         );
       }
+    }
+
+    if (namaPembuatPoInput.length < 2 || !/[a-zA-Z]/.test(namaPembuatPoInput)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Nama Pembuat PO wajib diisi dengan nama yang valid (minimal 2 huruf).",
+        },
+        { status: 400 }
+      );
     }
 
     if (!kodeTokoInput || !namaTokoInput) {
@@ -290,6 +308,7 @@ export async function POST(request) {
       .from("pesanan_fmi")
       .insert([
         {
+          nama_pembuat_po: namaPembuatPoInput,
           kode_toko: String(matchedStore.code).trim(),
           nama_toko: String(matchedStore.store).trim(),
           items: verifiedItems,
@@ -299,11 +318,22 @@ export async function POST(request) {
         },
       ])
       .select(
-        "id, no_order, tanggal, kode_toko, nama_toko, items, total_jenis_item, total_qty, status, created_at"
+        "id, no_order, tanggal, nama_pembuat_po, kode_toko, nama_toko, items, total_jenis_item, total_qty, status, created_at"
       )
       .single();
 
     if (error) {
+      const msg = String(error.message || "");
+      if (msg.includes("nama_pembuat_po")) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Kolom 'nama_pembuat_po' belum ada di tabel pesanan_fmi Supabase. Jalankan SQL: ALTER TABLE public.pesanan_fmi ADD COLUMN IF NOT EXISTS nama_pembuat_po text;",
+          },
+          { status: 500 }
+        );
+      }
       return NextResponse.json(
         { ok: false, error: `Gagal menyimpan pesanan: ${error.message}` },
         { status: 500 }

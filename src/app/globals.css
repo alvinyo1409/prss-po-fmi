@@ -256,6 +256,44 @@ p.sub-title {
 }
 
 /* 4. PILIH TOKO GRID & INFO CARD */
+.store-grid-wrap {
+  position: relative;
+}
+
+.store-lock-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: not-allowed;
+}
+
+.store-lock-notice {
+  width: 100%;
+  margin-bottom: 12px;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #d97706;
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #92400e;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background-color 0.15s ease;
+}
+
+.store-lock-notice:hover {
+  background-color: #fef3c7;
+}
+
 .store-grid {
   display: grid;
   grid-template-columns: 220px 1fr;
@@ -272,6 +310,38 @@ p.sub-title {
   letter-spacing: 0.6px;
 }
 
+.field-group label.label-with-required {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.required-badge {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.valid-badge {
+  background-color: var(--green-soft);
+  color: var(--prss-green);
+  border: 1px solid var(--green-line);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .input-field {
   width: 100%;
   padding: 12px 15px;
@@ -282,6 +352,15 @@ p.sub-title {
   color: var(--ink);
   font-family: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.input-field:disabled,
+.input-field-locked {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  opacity: 0.85;
 }
 
 .input-field::placeholder,
@@ -390,10 +469,15 @@ p.sub-title {
   font-family: inherit;
 }
 
-.btn-reset-store:hover {
+.btn-reset-store:hover:not(:disabled) {
   background-color: #fee2e2;
   border-color: #fca5a5;
   color: #b91c1c;
+}
+
+.btn-reset-store:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .store-address {
@@ -815,6 +899,26 @@ p.sub-title {
   white-space: nowrap;
 }
 
+.history-store-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.order-creator-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.order-creator-sub i {
+  color: var(--prss-green);
+  font-size: 10.5px;
+}
+
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -1149,6 +1253,10 @@ p.sub-title {
     align-items: center;
     gap: 10px;
     text-align: right;
+  }
+
+  .history-store-cell {
+    align-items: flex-end;
   }
 
   .history-table tbody td::before {
