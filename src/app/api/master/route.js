@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { requireAuthenticatedDb } from "@/lib/supabase/server";
+import { getServerDb } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { db, errorResponse } = await requireAuthenticatedDb();
+    const { db, errorResponse } = getServerDb();
     if (errorResponse) {
       return errorResponse;
     }
@@ -22,15 +22,17 @@ export async function GET() {
     ]);
 
     if (tokoRes.error) {
+      console.error("Error loading stores:", tokoRes.error.message);
       return NextResponse.json(
-        { ok: false, error: `Gagal memuat data toko: ${tokoRes.error.message}` },
+        { ok: false, error: "Gagal memuat daftar toko. Silakan muat ulang halaman." },
         { status: 500 }
       );
     }
 
     if (itemRes.error) {
+      console.error("Error loading items:", itemRes.error.message);
       return NextResponse.json(
-        { ok: false, error: `Gagal memuat data item: ${itemRes.error.message}` },
+        { ok: false, error: "Gagal memuat daftar produk. Silakan muat ulang halaman." },
         { status: 500 }
       );
     }
@@ -77,8 +79,9 @@ export async function GET() {
       items,
     });
   } catch (err) {
+    console.error("Unexpected GET /api/master error:", err);
     return NextResponse.json(
-      { ok: false, error: err?.message || "Terjadi kesalahan server." },
+      { ok: false, error: "Terjadi kendala saat memuat data. Silakan coba lagi." },
       { status: 500 }
     );
   }

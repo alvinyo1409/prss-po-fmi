@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAuthenticatedDb } from "@/lib/supabase/server";
+import { getServerDb } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ function hasMaliciousInput(val) {
 
 export async function GET() {
   try {
-    const { db, errorResponse } = await requireAuthenticatedDb();
+    const { db, errorResponse } = getServerDb();
     if (errorResponse) {
       return errorResponse;
     }
@@ -35,8 +35,9 @@ export async function GET() {
     ]);
 
     if (ordersRes.error) {
+      console.error("Error loading orders:", ordersRes.error.message);
       return NextResponse.json(
-        { ok: false, error: `Gagal memuat daftar pesanan: ${ordersRes.error.message}` },
+        { ok: false, error: "Gagal memuat daftar pesanan. Silakan coba beberapa saat lagi." },
         { status: 500 }
       );
     }
@@ -89,8 +90,9 @@ export async function GET() {
       orders,
     });
   } catch (err) {
+    console.error("Unexpected GET /api/orders error:", err);
     return NextResponse.json(
-      { ok: false, error: err?.message || "Terjadi kesalahan server." },
+      { ok: false, error: "Terjadi kendala saat memuat daftar pesanan. Silakan coba lagi." },
       { status: 500 }
     );
   }
@@ -98,7 +100,7 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { db, errorResponse } = await requireAuthenticatedDb();
+    const { db, errorResponse } = getServerDb();
     if (errorResponse) {
       return errorResponse;
     }
@@ -158,12 +160,12 @@ export async function POST(request) {
 
     if (!kodeTokoInput || !namaTokoInput) {
       return NextResponse.json(
-        { ok: false, error: "Kode Toko dan Nama Toko wajib dipilih dari database." },
+        { ok: false, error: "Kode Toko dan Nama Toko wajib dipilih dari daftar yang tersedia." },
         { status: 400 }
       );
     }
 
-    // 2. Ambil Master Toko & Master Item resmi dari Supabase untuk validasi Whitelist
+    // 2. Ambil daftar Toko & Item resmi untuk validasi
     const [tokoRes, itemRes] = await Promise.all([
       db
         .from("master_toko_fmi")
@@ -174,8 +176,9 @@ export async function POST(request) {
     ]);
 
     if (tokoRes.error || itemRes.error) {
+      console.error("Error loading master validation lists:", tokoRes.error?.message, itemRes.error?.message);
       return NextResponse.json(
-        { ok: false, error: "Gagal memverifikasi database master Supabase." },
+        { ok: false, error: "Gagal memverifikasi daftar toko dan produk. Silakan coba lagi." },
         { status: 500 }
       );
     }
@@ -200,7 +203,7 @@ export async function POST(request) {
         {
           ok: false,
           error:
-            "Toko yang diinput tidak terdaftar di database Supabase. Wajib memilih dari daftar rekomendasi.",
+            "Toko yang diinput tidak ditemukan. Silakan pilih dari daftar pilihan yang muncul.",
         },
         { status: 400 }
       );
@@ -272,7 +275,7 @@ export async function POST(request) {
         return NextResponse.json(
           {
             ok: false,
-            error: `Baris item ke-${i + 1} (${row?.kode || ""} ${row?.nama || ""}) tidak terdaftar di database Supabase. Wajib pilih dari daftar rekomendasi.`,
+            error: `Baris item ke-${i + 1} (${row?.kode || ""} ${row?.nama || ""}) tidak ditemukan. Silakan pilih dari daftar pilihan yang tersedia.`,
           },
           { status: 400 }
         );
@@ -315,19 +318,9 @@ export async function POST(request) {
       .single();
 
     if (error) {
-      const msg = String(error.message || "");
-      if (msg.includes("nama_pembuat_po")) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error:
-              "Kolom 'nama_pembuat_po' belum ada di tabel pesanan_fmi Supabase. Jalankan SQL: ALTER TABLE public.pesanan_fmi ADD COLUMN IF NOT EXISTS nama_pembuat_po text;",
-          },
-          { status: 500 }
-        );
-      }
+      console.error("Error saving order:", error.message);
       return NextResponse.json(
-        { ok: false, error: `Gagal menyimpan pesanan: ${error.message}` },
+        { ok: false, error: "Gagal menyimpan pesanan. Silakan coba beberapa saat lagi." },
         { status: 500 }
       );
     }
@@ -337,8 +330,9 @@ export async function POST(request) {
       order: data,
     });
   } catch (err) {
+    console.error("Unexpected POST /api/orders error:", err);
     return NextResponse.json(
-      { ok: false, error: err?.message || "Terjadi kesalahan saat menyimpan pesanan." },
+      { ok: false, error: "Terjadi kendala saat menyimpan pesanan. Silakan coba lagi." },
       { status: 500 }
     );
   }
