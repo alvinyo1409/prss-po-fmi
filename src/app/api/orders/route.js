@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin, supabase } from "@/lib/supabase";
+import { requireAuthenticatedDb } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +18,9 @@ function hasMaliciousInput(val) {
 
 export async function GET() {
   try {
-    const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? getSupabaseAdmin() : supabase;
-
-    if (!db) {
-      return NextResponse.json(
-        { ok: false, error: "Koneksi Supabase belum dikonfigurasi." },
-        { status: 500 }
-      );
+    const { db, errorResponse } = await requireAuthenticatedDb();
+    if (errorResponse) {
+      return errorResponse;
     }
 
     const [ordersRes, storesRes] = await Promise.all([
@@ -102,13 +98,9 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? getSupabaseAdmin() : supabase;
-
-    if (!db) {
-      return NextResponse.json(
-        { ok: false, error: "Koneksi Supabase belum dikonfigurasi." },
-        { status: 500 }
-      );
+    const { db, errorResponse } = await requireAuthenticatedDb();
+    if (errorResponse) {
+      return errorResponse;
     }
 
     const body = await request.json();
@@ -131,7 +123,7 @@ export async function POST(request) {
         {
           ok: false,
           error:
-            "Terdeteksi karakter atau potongan function/script tidak sah pada input Pembuat PO atau Toko.",
+            "Terdeteksi karakter atau potongan function/script tidak sah pada input Nama Pemesan atau Toko.",
         },
         { status: 400 }
       );
@@ -158,7 +150,7 @@ export async function POST(request) {
       return NextResponse.json(
         {
           ok: false,
-          error: "Nama Pembuat PO wajib diisi dengan nama yang valid (minimal 2 huruf).",
+          error: "Nama Pemesan wajib diisi dengan nama yang valid (minimal 2 huruf).",
         },
         { status: 400 }
       );

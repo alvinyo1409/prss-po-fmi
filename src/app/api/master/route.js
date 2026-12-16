@@ -1,17 +1,13 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin, supabase } from "@/lib/supabase";
+import { requireAuthenticatedDb } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? getSupabaseAdmin() : supabase;
-
-    if (!db) {
-      return NextResponse.json(
-        { ok: false, error: "Koneksi Supabase belum dikonfigurasi." },
-        { status: 500 }
-      );
+    const { db, errorResponse } = await requireAuthenticatedDb();
+    if (errorResponse) {
+      return errorResponse;
     }
 
     const [tokoRes, itemRes] = await Promise.all([
